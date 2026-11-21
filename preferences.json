@@ -1,0 +1,56 @@
+[
+  {
+    "type": "separator",
+    "label": "Window controls"
+  },
+  {
+    "property": "mod.zensafari.colored-traffic-lights",
+    "label": "Colored macOS traffic lights when window is active",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.zensafari.window-radius",
+    "label": "Native macOS 26px window corner radius (restart required)",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "type": "separator",
+    "label": "Top toolbar & tabs"
+  },
+  {
+    "property": "mod.zensafari.top-bar-pills",
+    "label": "Safari pill groups and colored workspace pill in top bar",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.zensafari.group-tabs",
+    "label": "Full-width horizontal tabs for active group or workspace",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.zensafari.url-hover-bookmarks",
+    "label": "Reveal bookmarks bar on URL bar hover (folders & spaces supported)",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "type": "separator",
+    "label": "Left hover sidebar"
+  },
+  {
+    "property": "mod.zensafari.full-height-sidebar",
+    "label": "Full-height hover sidebar with traffic lights spacing and Safari group polish",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.zensafari.sidebar-spring",
+    "label": "Smooth spring reveal animation for hover sidebar",
+    "type": "checkbox",
+    "defaultValue": true
+  }
+]

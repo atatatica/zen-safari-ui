@@ -1,0 +1,36 @@
+{
+  "id": "zen-safari-ui",
+  "name": "Zen Safari UI",
+  "description": "Safari 26 (Tahoe) 1:1 proportions for Zen Browser: 52px top bar, 36px capsules, symmetric window-centered URL bar with inner reload, colored traffic lights, full-width 28px horizontal tabs (hidden on 1 tab), folder-safe URL-hover bookmarks, full-height hover sidebar, and concentric rounded webpage corners.",
+  "version": "1.3.0",
+  "author": "atatatica",
+  "homepage": "https://github.com/atatatica/zen-safari-ui",
+  "readme": "https://raw.githubusercontent.com/atatatica/zen-safari-ui/main/README.md",
+  "image": "https://raw.githubusercontent.com/atatatica/zen-safari-ui/main/assets/preview-main.png",
+  "createdAt": "2026-11-21",
+  "updatedAt": "2026-11-21T23:15:00Z",
+  "tags": [
+    "safari",
+    "macos",
+    "tabs",
+    "bookmarks",
+    "sidebar",
+    "traffic-lights"
+  ],
+  "fork": [
+    "zen"
+  ],
+  "style": {
+    "chrome": "chrome.css"
+  },
+  "preferences": "preferences.json",
+  "scripts": {
+    "safari-ui.uc.mjs": {
+      "name": "Safari Chrome, Group Tabs & Smart Bookmarks",
+      "description": "Mounts colored workspace pill, symmetric centered URL bar with inner reload, right '+' capsule, full-width horizontal tabs (auto-hidden when <=1 tab), folder-safe URL-hover bookmarks, full-height sidebar header, and native macOS corner radius.",
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
+    }
+  }
+}

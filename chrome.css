@@ -1,0 +1,922 @@
+/* Zen Safari UI — Local Sine Mod (v1.3.0)
+ * Variant B (Safari 26 Tahoe 1:1 proportions + Reload inside URL):
+ * - Row 1 = 52px, Pills & URL bar = 36px, Traffic lights at (20px, 19px)
+ * - Colored macOS traffic lights when active; seamless pill surfaces when inactive
+ * - Left nav capsule [‹ | ›], symmetric window-centered URL bar + inner reload button
+ * - Right unified capsule [+ | Extensions | ...]
+ * - Full-width 28px horizontal tabs (36px row), hidden when <= 1 tab
+ * - Folder-safe & space-scoped URL-hover bookmarks bar
+ * - Full-height hover sidebar with native traffic-light clearance
+ * - Native concentric rounded webpage corners without edge halo
+ */
+
+/* ==========================================================================
+   0. Neutral Safari Glass Base & Native Rounded Webpage Corners
+   ========================================================================== */
+:root {
+  --zen-border-radius: 24px !important;
+  --zs-row1-h: 52px;
+  --zs-pill-h: 36px;
+  --zs-tab-row-h: 36px;
+  --zs-tab-h: 28px;
+  --zs-pill-bg: light-dark(rgba(0, 0, 0, 0.055), rgba(255, 255, 255, 0.088));
+  --zs-pill-hover: light-dark(rgba(0, 0, 0, 0.105), rgba(255, 255, 255, 0.148));
+  --zs-pill-border: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.12));
+  --zs-pill-shadow: inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.08));
+}
+
+:root #navigator-toolbox {
+  --zen-compact-float: 14px !important;
+}
+
+:root[safari-window-radius] #zen-toolbar-background {
+  &,
+  &::before,
+  &::after {
+    corner-shape: superellipse(1.744) !important;
+    border-radius: calc((var(--safari-window-radius, 26px) - var(--zen-compact-float, 14px) / 2) * 1.528665) !important;
+  }
+}
+
+/* Native macOS concentric rounded webpage corners (corner-shape: round prevents WebRender superellipse corner halo) */
+:root:not([inDOMFullscreen="true"]):not([popup-window]):not([zen-no-padding="true"]) {
+  & #tabbrowser-tabbox #tabbrowser-tabpanels .browserSidebarContainer:not(.zen-glance-overlay) {
+    --zen-transparent-browser-background: transparent !important;
+    corner-shape: round !important;
+    border-radius: max(12px, calc(var(--safari-window-radius, 26px) - var(--zen-element-separation, 8px))) !important;
+    overflow: clip !important;
+  }
+
+  & #tabbrowser-tabbox #tabbrowser-tabpanels .browserSidebarContainer:not(.zen-glance-overlay) browser[type="content"][transparent="true"] {
+    background: transparent !important;
+  }
+}
+
+@media -moz-pref("zen.theme.acrylic-elements") {
+  #zen-toolbar-background {
+    background: light-dark(rgba(242, 243, 246, 0.78), rgba(24, 25, 31, 0.82)) !important;
+    backdrop-filter: blur(26px) saturate(145%) !important;
+  }
+
+  #zen-toolbar-background::before,
+  #zen-toolbar-background::after {
+    background: transparent !important;
+  }
+}
+
+/* Liquid Glass search field */
+#urlbar:not([breakout-extend]) > .urlbar-background {
+  border-radius: 9999px !important;
+  background: linear-gradient(
+    to bottom,
+    light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.055)),
+    light-dark(rgba(0, 0, 0, 0.085), rgba(255, 255, 255, 0.105))
+  ) !important;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.15)) !important;
+  box-shadow:
+    inset 0 -4px 8px light-dark(transparent, rgba(255, 255, 255, 0.04)),
+    inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.12)),
+    0 2px 8px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.22)) !important;
+}
+
+/* ==========================================================================
+   1. Colored macOS Traffic Lights — Native Safari 26 (20px, 19px) Insets
+   ========================================================================== */
+:root:not([zensafari-no-traffic-lights="true"]) {
+  & .titlebar-buttonbox-container {
+    opacity: 1 !important;
+    visibility: visible !important;
+    background-image: none !important;
+    display: flex !important;
+    align-items: center !important;
+    margin: 0 8px 0 0 !important;
+    padding: 0 !important;
+    align-self: center !important;
+  }
+
+  & .titlebar-buttonbox-container > .titlebar-buttonbox {
+    opacity: 1 !important;
+    visibility: visible !important;
+    margin-inline: 3px 0 !important;
+    padding: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   2. Safari 26 Top Bar (52px Row 1, 36px Pills, Centered URL + Inner Reload)
+   ========================================================================== */
+:root:not([zensafari-no-pills="true"]) {
+  & #nav-bar {
+    position: relative !important;
+    min-height: var(--zs-row1-h) !important;
+    height: var(--zs-row1-h) !important;
+    padding: 8px 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  & #nav-bar-customization-target,
+  & #nav-bar #zen-sidebar-top-buttons,
+  & #nav-bar #zen-sidebar-top-buttons-customization-target,
+  & #nav-bar #PanelUI-button {
+    display: flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+
+  & #nav-bar #zen-sidebar-top-buttons-separator,
+  & #nav-bar > .titlebar-spacer[type="pre-tabs"] {
+    display: none !important;
+  }
+
+  & #nav-bar-customization-target {
+    position: static !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 8px !important;
+    transition: padding-inline-start 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  /* True symmetric window-centered URL bar on wide/fullscreen windows (no transform so breakout remains intact) */
+  &[safari-urlbar-centered="true"]:not([customizing]):not([zen-single-toolbar="true"]) {
+    & #nav-bar-customization-target > toolbarspring {
+      display: none !important;
+    }
+
+    & #urlbar-container {
+      position: absolute !important;
+      left: var(--zs-urlbar-left, calc(50% - var(--zs-urlbar-w, 560px) / 2)) !important;
+      top: calc((var(--zs-row1-h) - var(--zs-pill-h)) / 2) !important;
+      width: var(--zs-urlbar-w, 560px) !important;
+      min-width: var(--zs-urlbar-w, 560px) !important;
+      max-width: var(--zs-urlbar-w, 560px) !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-sizing: border-box !important;
+      flex: none !important;
+      z-index: 5 !important;
+    }
+  }
+
+  & #nav-bar :is(#zen-sidebar-top-buttons, #safari-space-pill) {
+    transition: opacity 0.16s ease, filter 0.15s ease, transform 0.14s ease, background-color 0.22s ease !important;
+  }
+
+  /* Sidebar Toggle Pill (36x36) */
+  & #nav-bar #zen-toggle-compact-mode {
+    appearance: none !important;
+    height: var(--zs-pill-h) !important;
+    min-height: var(--zs-pill-h) !important;
+    max-height: var(--zs-pill-h) !important;
+    width: var(--zs-pill-h) !important;
+    min-width: var(--zs-pill-h) !important;
+    max-width: var(--zs-pill-h) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    align-self: center !important;
+    border-radius: 9999px !important;
+    background: var(--zs-pill-bg) !important;
+    border: 1px solid var(--zs-pill-border) !important;
+    box-shadow: var(--zs-pill-shadow) !important;
+    color: inherit !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: background-color 0.14s ease, transform 0.14s ease !important;
+
+    &:hover {
+      background: var(--zs-pill-hover) !important;
+    }
+
+    &:active {
+      transform: scale(0.96) !important;
+    }
+  }
+
+  /* Colored Safari Workspace Pill (36px tall) */
+  & #safari-space-pill {
+    appearance: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    height: var(--zs-pill-h) !important;
+    min-height: var(--zs-pill-h) !important;
+    max-height: var(--zs-pill-h) !important;
+    padding: 0 13px 0 11px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    align-self: center !important;
+    border-radius: 9999px !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    background: var(--safari-space-color, var(--zen-primary-color, #9b4dca)) !important;
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+    box-shadow:
+      0 3px 12px color-mix(in srgb, var(--safari-space-color, #9b4dca) 42%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+
+    &:hover {
+      filter: brightness(1.08) !important;
+    }
+
+    &:active {
+      transform: scale(0.97) !important;
+    }
+
+    & .safari-space-icon {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 15px !important;
+      height: 15px !important;
+      font-size: 13px !important;
+      line-height: 1 !important;
+    }
+
+    & .safari-space-icon img,
+    & .safari-space-icon svg {
+      width: 14px !important;
+      height: 14px !important;
+      fill: currentColor !important;
+      color: #ffffff !important;
+    }
+
+    & .safari-space-chevron {
+      width: 11px !important;
+      height: 11px !important;
+      opacity: 0.85 !important;
+    }
+  }
+
+  /* Left Navigation Capsule: strictly [‹ | ›] like Safari (Reload moved into URL bar) */
+  & #nav-bar #stop-reload-button {
+    display: none !important;
+  }
+
+  & #nav-bar :is(#back-button, #forward-button) {
+    height: var(--zs-pill-h) !important;
+    min-height: var(--zs-pill-h) !important;
+    max-height: var(--zs-pill-h) !important;
+    width: var(--zs-pill-h) !important;
+    min-width: var(--zs-pill-h) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    align-self: center !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: var(--zs-pill-bg) !important;
+    border-top: 1px solid var(--zs-pill-border) !important;
+    border-bottom: 1px solid var(--zs-pill-border) !important;
+    box-shadow: var(--zs-pill-shadow) !important;
+    opacity: 1 !important;
+  }
+
+  & #nav-bar #back-button {
+    border-left: 1px solid var(--zs-pill-border) !important;
+    border-right: none !important;
+    border-radius: 9999px 0 0 9999px !important;
+    margin-inline-end: -8px !important;
+  }
+
+  & #nav-bar #forward-button {
+    border-left: none !important;
+    border-right: 1px solid var(--zs-pill-border) !important;
+    border-radius: 0 9999px 9999px 0 !important;
+    margin-inline-end: 0 !important;
+  }
+
+  /* Dim ONLY icon when disabled, keep capsule surface consistent */
+  & #nav-bar :is(#back-button, #forward-button)[disabled="true"] {
+    opacity: 1 !important;
+  }
+  & #nav-bar :is(#back-button, #forward-button)[disabled="true"] > .toolbarbutton-icon {
+    opacity: 0.36 !important;
+  }
+
+  & #nav-bar :is(#back-button, #forward-button) > .toolbarbutton-icon {
+    width: 26px !important;
+    height: 26px !important;
+    padding: 5px !important;
+    margin: 0 !important;
+    border-radius: 9999px !important;
+    background: transparent !important;
+    transition: background-color 0.14s ease !important;
+  }
+
+  & #nav-bar :is(#back-button, #forward-button):not([disabled="true"]):hover > .toolbarbutton-icon {
+    background: var(--zs-pill-hover) !important;
+  }
+
+  /* Center Liquid Glass URL Bar (36px tall, centered URL text + inner Reload button) */
+  & #urlbar-container {
+    --urlbar-min-height: var(--zs-pill-h) !important;
+    --urlbar-height: var(--zs-pill-h) !important;
+    margin-block: 0 !important;
+    padding-block: 0 !important;
+    min-height: var(--zs-pill-h) !important;
+    display: flex !important;
+    align-items: center !important;
+    align-self: center !important;
+  }
+
+  & #urlbar:not([breakout-extend]) {
+    --urlbar-min-height: var(--zs-pill-h) !important;
+    --urlbar-height: var(--zs-pill-h) !important;
+    min-height: var(--zs-pill-h) !important;
+    height: var(--zs-pill-h) !important;
+  }
+
+  & #urlbar:not([breakout-extend]) > .urlbar-input-container {
+    height: var(--zs-pill-h) !important;
+    padding-inline: 10px 4px !important;
+    align-items: center !important;
+  }
+
+  /* Center URL text when unfocused */
+  & #urlbar:not([focused]):not([breakout-extend]):not([open]) #urlbar-input {
+    text-align: center !important;
+  }
+
+  & #safari-url-reload-btn {
+    appearance: none !important;
+    order: 999 !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    border-radius: 9999px !important;
+    border: none !important;
+    background: transparent !important;
+    color: inherit !important;
+    opacity: 0.72 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    margin-inline: 2px 2px !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    transition: opacity 0.14s ease, background-color 0.14s ease !important;
+
+    &:hover {
+      opacity: 1 !important;
+      background: var(--zs-pill-hover) !important;
+    }
+  }
+
+  & #urlbar:is([usertyping], [breakout-extend]) #safari-url-reload-btn {
+    display: none !important;
+  }
+
+  /* Right Unified Action Capsule: [+ | Extensions | (pinned ext) | ...] */
+  & #nav-bar :is(
+    #safari-new-tab-btn,
+    #unified-extensions-button,
+    #PanelUI-menu-button,
+    .unified-extensions-item-action-button
+  ) {
+    appearance: none !important;
+    height: var(--zs-pill-h) !important;
+    min-height: var(--zs-pill-h) !important;
+    max-height: var(--zs-pill-h) !important;
+    width: var(--zs-pill-h) !important;
+    min-width: var(--zs-pill-h) !important;
+    max-width: var(--zs-pill-h) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    align-self: center !important;
+    background: var(--zs-pill-bg) !important;
+    border-top: 1px solid var(--zs-pill-border) !important;
+    border-bottom: 1px solid var(--zs-pill-border) !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-radius: 0 !important;
+    box-shadow: var(--zs-pill-shadow) !important;
+    color: inherit !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: background-color 0.14s ease !important;
+
+    &:hover {
+      background: var(--zs-pill-hover) !important;
+    }
+  }
+
+  /* Join items in right capsule cleanly across #nav-bar-customization-target and #PanelUI-button */
+  & #nav-bar #safari-new-tab-btn {
+    border-left: 1px solid var(--zs-pill-border) !important;
+    border-radius: 9999px 0 0 9999px !important;
+    margin-inline-start: auto !important;
+    margin-inline-end: -8px !important;
+  }
+
+  & #nav-bar #unified-extensions-button,
+  & #nav-bar-customization-target > toolbaritem:has(> .unified-extensions-item-action-button) {
+    margin: 0 -8px 0 0 !important;
+    padding: 0 !important;
+  }
+
+  & #nav-bar #PanelUI-button {
+    margin-inline-start: 0 !important;
+  }
+
+  & #nav-bar #PanelUI-menu-button {
+    border-right: 1px solid var(--zs-pill-border) !important;
+    border-radius: 0 9999px 9999px 0 !important;
+  }
+
+  /* Strip inner Firefox chrome box & labels inside single-icon pills */
+  & #nav-bar :is(
+    #zen-toggle-compact-mode,
+    #unified-extensions-button,
+    #PanelUI-menu-button,
+    .unified-extensions-item-action-button
+  ) > .toolbarbutton-text {
+    display: none !important;
+  }
+
+  & #nav-bar :is(
+    #zen-toggle-compact-mode,
+    #unified-extensions-button,
+    #PanelUI-menu-button,
+    .unified-extensions-item-action-button
+  ) > .toolbarbutton-icon,
+  & #nav-bar #unified-extensions-button > .toolbarbutton-badge-stack,
+  & #nav-bar #PanelUI-menu-button > .toolbarbutton-badge-stack {
+    width: 17px !important;
+    height: 17px !important;
+    min-width: 17px !important;
+    min-height: 17px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* Keep all pill surfaces seamless when window is inactive; dim only icons uniformly */
+  & #nav-bar :is(
+    #zen-toggle-compact-mode,
+    #back-button,
+    #forward-button,
+    #safari-new-tab-btn,
+    #unified-extensions-button,
+    #PanelUI-menu-button,
+    .unified-extensions-item-action-button
+  ):-moz-window-inactive {
+    opacity: 1 !important;
+  }
+
+  & #nav-bar :is(
+    #zen-toggle-compact-mode,
+    #back-button,
+    #forward-button,
+    #safari-new-tab-btn,
+    #unified-extensions-button,
+    #PanelUI-menu-button,
+    .unified-extensions-item-action-button
+  ):-moz-window-inactive > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack, svg) {
+    opacity: 0.45 !important;
+  }
+
+  & #nav-bar :is(#back-button, #forward-button)[disabled="true"]:-moz-window-inactive > .toolbarbutton-icon {
+    opacity: 0.25 !important;
+  }
+
+  & #safari-url-reload-btn:-moz-window-inactive {
+    opacity: 0.36 !important;
+  }
+
+  & #safari-space-pill:-moz-window-inactive {
+    opacity: 0.72 !important;
+  }
+}
+
+/* ==========================================================================
+   3. Full-Width Horizontal Group Tabs (28px Tabs in 36px Row, Hidden <= 1 Tab)
+   ========================================================================== */
+:root:not([zensafari-no-group-tabs="true"]) {
+  & #zen-appcontent-navbar-wrapper,
+  & #zen-appcontent-navbar-container {
+    height: auto !important;
+    min-height: var(--zs-row1-h) !important;
+    overflow: visible !important;
+    position: relative !important;
+  }
+
+  & #zen-appcontent-navbar-container {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  & #safari-group-tabs {
+    width: 100% !important;
+    height: var(--zs-tab-row-h) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 0 12px 7px 12px !important;
+    box-sizing: border-box !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
+    transition: opacity 0.15s ease, padding-inline-start 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  & #safari-group-tabs::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  & #safari-group-tabs[data-empty="true"],
+  &[inDOMFullscreen="true"] #safari-group-tabs,
+  &[customizing] #safari-group-tabs {
+    display: none !important;
+  }
+
+  & .safari-htab {
+    flex: 1 1 0% !important;
+    min-width: 78px !important;
+    max-width: none !important;
+    height: var(--zs-tab-h) !important;
+    padding: 0 26px !important;
+    border-radius: 9999px !important;
+    border: 1px solid light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08)) !important;
+    background: light-dark(rgba(0, 0, 0, 0.045), rgba(255, 255, 255, 0.055)) !important;
+    color: light-dark(rgba(17, 24, 39, 0.72), rgba(243, 244, 246, 0.7)) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    overflow: hidden !important;
+    transition:
+      background-color 0.16s ease,
+      border-color 0.16s ease,
+      color 0.16s ease,
+      opacity 0.16s ease !important;
+
+    &:hover {
+      background: light-dark(rgba(0, 0, 0, 0.085), rgba(255, 255, 255, 0.115)) !important;
+      color: light-dark(#111827, #ffffff) !important;
+    }
+
+    &.is-active {
+      background: light-dark(rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.16)) !important;
+      border-color: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.22)) !important;
+      color: light-dark(#111827, #ffffff) !important;
+      font-weight: 500 !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16) !important;
+    }
+
+    &[data-pending="true"]:not(.is-active) {
+      opacity: 0.72 !important;
+    }
+
+    &:-moz-window-inactive {
+      opacity: 0.78 !important;
+    }
+  }
+
+  & .safari-htab-center {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding-inline-start: 0 !important;
+  }
+
+  & .safari-htab-icon {
+    width: 15px !important;
+    height: 15px !important;
+    border-radius: 3px !important;
+    flex-shrink: 0 !important;
+    object-fit: contain !important;
+  }
+
+  & .safari-htab-title {
+    font-size: 12.5px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+  }
+
+  & .safari-htab-actions {
+    position: absolute !important;
+    right: 6px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+  }
+
+  & .safari-htab-audio,
+  & .safari-htab-close {
+    width: 18px !important;
+    height: 18px !important;
+    border-radius: 9999px !important;
+    border: none !important;
+    background: transparent !important;
+    color: inherit !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    cursor: pointer !important;
+    transition: opacity 0.14s ease, background-color 0.14s ease !important;
+  }
+
+  & .safari-htab-close {
+    opacity: 0 !important;
+  }
+
+  & .safari-htab:hover .safari-htab-close,
+  & .safari-htab.is-active:hover .safari-htab-close {
+    opacity: 0.75 !important;
+  }
+
+  & .safari-htab-close:hover,
+  & .safari-htab-audio:hover {
+    opacity: 1 !important;
+    background: light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.18)) !important;
+  }
+}
+
+/* ==========================================================================
+   4. URL-Hover Bookmarks Bar (Folders & Space-Scoped Bookmarks Supported)
+   ========================================================================== */
+:root:not([zensafari-no-bookmarks="true"]) {
+  &[zen-has-bookmarks="true"] {
+    --zen-toolbar-height-with-bookmarks: var(--zen-toolbar-height) !important;
+  }
+
+  & .bookmark-item[image^="page-icon:https://github.com/"] > .toolbarbutton-icon,
+  & menuitem.bookmark-item[image^="page-icon:https://github.com/"] .menu-icon,
+  & menuitem.bookmark-item[image*="github.com"] .menu-icon,
+  & menuitem.bookmark-item[label*="GitHub"] .menu-icon,
+  & menuitem.bookmark-item[label*="github"] .menu-icon {
+    padding: 0 0 16px 16px !important;
+    background-image: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MzguNTQ5IDQzOC41NDkiPjxwYXRoIGQ9Ik00MDkuMTMyIDExNC41NzNDMzg5LjUyNCA4MC45NzcgMzYyLjkyNyA1NC4zNzkgMzI5LjMzNCAzNC43NzNDMjk1LjczNiAxNS4xNjYgMjU5LjA1NyA1LjM2NSAyMTkuMjcxIDUuMzY1QzE3OS40OSA1LjM2NSAxNDIuNzk5IDE1LjE2OSAxMDkuMjA4IDM0Ljc3M0M3NS42MTIgNTQuMzc4IDQ5LjAxNiA4MC45NzcgMjkuNDA4IDExNC41NzNDOS44MDMgMTQ4LjE2OCAwIDE4NC44NTQgMCAyMjQuNjNjMCA0Ny43OCAxMy45NCA5MC43NDUgNDEuODI3IDEyOC45MDZDNjkuNzExIDM5MS43IDEwNS43MzMgNDE4LjEwOCAxNDkuODkgNDMyLjc2M2M1LjE0Ljk1NCA4Ljk0NS4yODMgMTEuNDE5LTEuOTk2IDIuNDc1LTIuMjgyIDMuNzExLTUuMTQgMy43MTEtOC41NjIgMC0uNTcxLS4wNDktNS43MDgtLjE0NC0xNS40MTctLjA5OC05LjcwOS0uMTQ0LTE4LjE3OS0uMTQ0LTI1LjQwNmwtNi41NjcgMS4xMzZjLTQuMTg3Ljc2Ny05LjQ2OSAxLjA5Mi0xNS44NDYgMS02LjM3NC0uMDg5LTEyLjk5MS0uNzU3LTE5Ljg0Mi0xLjk5OS02Ljg1NC0xLjIzMS0xMy4yMjktNC4wODYtMTkuMTMtOC41NTktNS44OTgtNC40NzMtMTAuMDg1LTEwLjMyOC0xMi41Ni0xNy41NTZsLTIuODU1LTYuNTdjLTEuOTAzLTQuMzc0LTQuOS05LjIzMy04Ljk5My0xNC41NTktNC4wOTMtNS4zMzEtOC4yMzItOC45NDUtMTIuNDE5LTEwLjg0OGwtMS45OTktMS40MzFjLTEuMzMyLS45NTEtMi41NjgtMi4wOTgtMy43MTEtMy40MjktMS4xNDItMS4zMzEtMS45OTctMi42NjMtMi41NjgtMy45OTctLjU3Mi0xLjMzNS0uMDk4LTIuNDMgMS40MjctMy4yODkgMS41MjUtLjg1OSA0LjI4MS0xLjI3NiA4LjI4LTEuMjc2bDUuNzA4Ljg1M2MzLjgwNy43NjMgOC41MTYgMy4wNDIgMTQuMTMzIDYuODUxIDUuNjE0IDMuODA2IDEwLjIyOSA4Ljc1NCAxMy44NDYgMTQuODQyIDQuMzggNy44MDYgOS42NTcgMTMuNzU0IDE1Ljg0NiAxNy44NDcgNi4xODQgNC4wOTMgMTIuNDE5IDYuMTM2IDE4LjY5OSA2LjEzNiA2LjI4IDAgMTEuNzA0LS40NzYgMTYuMjc0LTEuNDIzIDQuNTY1LS45NTIgOC44NDgtMi4zODMgMTIuODQ3LTQuMjg1IDEuNzEzLTEyLjc1OCA2LjM3Ny0yMi41NTkgMTMuOTg4LTI5LjQxLTEwLjg0OC0xLjE0LTIwLjYwMS0yLjg1Ny0yOS4yNjQtNS4xNC04LjY1OC0yLjI4Ni0xNy42MDUtNS45OTYtMjYuODM1LTExLjE0LTkuMjM1LTUuMTM3LTE2Ljg5Ni0xMS41MTYtMjIuOTg1LTE5LjEyNi02LjA5LTcuNjE0LTExLjA4OC0xNy42MS0xNC45ODctMjkuOTc5LTMuOTAxLTEyLjM3NC01Ljg1Mi0yNi42NDgtNS44NTItNDIuODI2IDAtMjMuMDM1IDcuNTItNDIuNjM3IDIyLjU1Ny01OC44MTctNy4wNDQtMTcuMzE4LTYuMzc5LTM2LjczMiAxLjk5Ny01OC4yNCA1LjUyLTEuNzE1IDEzLjcwNi0uNDI4IDI0LjU1NCAzLjg1MyAxMC44NSA0LjI4MyAxOC43OTQgNy45NTIgMjMuODQgMTAuOTk0IDUuMDQ2IDMuMDQxIDkuMDg5IDUuNjE4IDEyLjEzNSA3LjcwOCAxNy43MDUtNC45NDcgMzUuOTc2LTcuNDIxIDU0LjgxOC03LjQyMSAxOC44NDIgMCAzNy4xMTcgMi40NzQgNTQuODIzIDcuNDIxbDEwLjg0OS02Ljg0OWM3LjQxOS00LjU3IDE2LjE4LTguNzU4IDI2LjI2Mi0xMi41NjUgMTAuMDg4LTMuODA1IDE3LjgwMi00Ljg1MyAyMy4xMzQtMy4xMzggOC41NjIgMjEuNTA5IDkuMzI1IDQwLjkyMiAyLjI3OSA1OC4yNCAxNS4wMzYgMTYuMTggMjIuNTU5IDM1Ljc4NyAyMi41NTkgNTguODE3IDAgMTYuMTc4LTEuOTU4IDMwLjQ5Ny01Ljg1MyA0Mi45NjYtMy45IDEyLjQ3MS04Ljk0MSAyMi40NTctMTUuMTI1IDI5Ljk3OS02LjE5MSA3LjUyMS0xMy45MDEgMTMuODUtMjMuMTMxIDE4Ljk4Ni05LjIzMiA1LjE0LTE4LjE4MiA4Ljg1LTI2Ljg0IDExLjEzNi04LjY2MiAyLjI4Ni0xOC40MTUgNC4wMDQtMjkuMjYzIDUuMTQ2IDkuODk0IDguNTYyIDE0Ljg0MiAyMi4wNzcgMTQuODQyIDQwLjUzOXY2MC4yMzdjMCAzLjQyMiAxLjE5IDYuMjc5IDMuNTcyIDguNTYyIDIuMzc5IDIuMjc5IDYuMTM2IDIuOTUgMTEuMjc2IDEuOTk1IDQ0LjE2My0xNC42NTMgODAuMTg1LTQxLjA2MiAxMDguMDY4LTc5LjIyNiAyNy44OC0zOC4xNjEgNDEuODI1LTgxLjEyNiA0MS44MjUtMTI4LjkwNi0uMDEtMzkuNzcxLTkuODE4LTc2LjQ1NC0yOS40MTQtMTA5LjgwNnoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=") !important;
+    background-size: cover !important;
+  }
+
+  & #PersonalToolbar:not([collapsed]):not([customizing]) {
+    position: absolute !important;
+    top: var(--safari-navbar-h, 52px) !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    min-height: 34px !important;
+    height: 34px !important;
+    margin: 0 !important;
+    padding: 3px 12px !important;
+    z-index: 45 !important;
+    display: flex !important;
+    align-items: center !important;
+    border-radius: 12px !important;
+    background: light-dark(rgba(244, 245, 248, 0.96), rgba(24, 25, 31, 0.96)) !important;
+    border: 1px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.14)) !important;
+    backdrop-filter: blur(24px) saturate(150%) !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34) !important;
+
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateY(-6px) scale(0.985) !important;
+    transform-origin: top center !important;
+    transition:
+      opacity 150ms ease,
+      transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 190ms ease !important;
+  }
+
+  &:not(:has(#urlbar[open])):is(
+    [safari-bookmarks-open="true"],
+    :has(#PersonalToolbar:not([collapsed]):not([customizing]):hover),
+    :has(#PersonalToolbar:not([collapsed]):not([customizing]) toolbarbutton[open="true"])
+  ) #safari-group-tabs {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  &[safari-bookmarks-open="true"] #PersonalToolbar:not([collapsed]):not([customizing]),
+  & #PersonalToolbar:not([collapsed]):not([customizing]):hover,
+  & #PersonalToolbar:not([collapsed]):not([customizing]):has(toolbarbutton[open="true"]) {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateY(0) scale(1) !important;
+  }
+
+  &:has(#urlbar[open]) #PersonalToolbar:not([collapsed]):not([customizing]) {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  & #PlacesToolbarItems {
+    justify-content: center !important;
+    gap: 5px !important;
+  }
+
+  & #personal-bookmarks toolbarbutton.bookmark-item {
+    border-radius: 9999px !important;
+    padding: 3px 10px !important;
+    margin: 0 !important;
+    background: var(--zs-pill-bg) !important;
+    border: 1px solid var(--zs-pill-border) !important;
+    transition: background-color 0.14s ease !important;
+
+    &:hover,
+    &[open="true"] {
+      background: var(--zs-pill-hover) !important;
+    }
+  }
+
+  & #PersonalToolbar .toolbar-menupopup,
+  & #PersonalToolbar .toolbar-menupopup menupopup,
+  & menupopup[placespopup="true"].toolbar-menupopup,
+  & menupopup[placespopup="true"].toolbar-menupopup menupopup {
+    --panel-background: color-mix(in hsl, var(--arrowpanel-background), transparent 8%) !important;
+    --panel-border-color: color-mix(in hsl, var(--arrowpanel-border-color), transparent 55%) !important;
+  }
+}
+
+/* ==========================================================================
+   5. Full-Height Hover Sidebar + Native Traffic-Light Clearance + Group Polish
+   ========================================================================== */
+:root:not([zensafari-no-sidebar="true"]) {
+  & #safari-sidebar-header {
+    display: none !important;
+  }
+
+  &[zen-compact-mode="true"]:not([customizing]):not([inDOMFullscreen="true"]):not([zen-single-toolbar="true"]) {
+    & #navigator-toolbox:not([animate="true"]) {
+      top: calc(var(--zen-compact-float, 14px) / 2) !important;
+      bottom: calc(var(--zen-compact-float, 14px) / 2) !important;
+      height: calc(100% - var(--zen-compact-float, 14px)) !important;
+      margin-top: 0 !important;
+      z-index: 42 !important;
+    }
+
+    & #navigator-toolbox:not([animate="true"]) #titlebar {
+      padding: 2px 8px 8px 8px !important;
+    }
+
+    & #navigator-toolbox:not([animate="true"]) #titlebar:not(:has(#safari-sidebar-header)) {
+      padding-top: 48px !important;
+    }
+
+    & #zen-sidebar-top-buttons:not(:has(#zen-sidebar-top-buttons-customization-target > *:not(#zen-sidebar-top-buttons-separator):not([hidden="true"]))) {
+      max-height: 0 !important;
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+    }
+
+    /* Reserve clean 44px top clearance matching Safari's (20, 19) traffic lights */
+    & #safari-sidebar-header {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      height: 44px !important;
+      min-height: 44px !important;
+      padding: 6px 6px 6px 80px !important;
+      margin-bottom: 2px !important;
+      flex-shrink: 0 !important;
+      box-sizing: border-box !important;
+    }
+
+    & #safari-sb-pin {
+      appearance: none !important;
+      width: 30px !important;
+      height: 30px !important;
+      border-radius: 9999px !important;
+      border: 1px solid var(--zs-pill-border) !important;
+      background: var(--zs-pill-bg) !important;
+      color: inherit !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 !important;
+      cursor: pointer !important;
+      transition: background-color 0.14s ease !important;
+
+      &:hover {
+        background: var(--zs-pill-hover) !important;
+      }
+    }
+  }
+
+  /* When full-height compact sidebar is open, hide covered pills & shift nav/tabs right */
+  &[zen-compact-mode="true"]:not([customizing]):not([inDOMFullscreen="true"]):not([zen-single-toolbar="true"]):has(
+    #navigator-toolbox:is([zen-has-hover], [zen-user-show], [zen-has-empty-tab], [flash-popup], [has-popup-menu], [movingtab], [zen-compact-mode-active])
+  ) {
+    & #nav-bar :is(#zen-sidebar-top-buttons, #safari-space-pill) {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    & #nav-bar-customization-target {
+      padding-inline-start: 4px !important;
+    }
+
+    & #safari-group-tabs {
+      padding-inline-start: 248px !important;
+    }
+
+    & #PersonalToolbar:not([collapsed]):not([customizing]) {
+      left: 248px !important;
+    }
+  }
+
+  & zen-folder > .tab-group-label-container {
+    border-radius: 9px !important;
+    transition: background-color 0.14s ease !important;
+  }
+
+  & zen-folder > .tab-group-label-container:hover {
+    background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08)) !important;
+  }
+
+  & .tabbrowser-tab > .tab-stack > .tab-background {
+    transition: background-color 0.18s ease, outline-color 0.18s ease !important;
+  }
+}
+
+/* ==========================================================================
+   6. Smooth Spring Sidebar Reveal (Zen 1.24 translate path)
+   ========================================================================== */
+:root:not([zensafari-no-spring="true"]) {
+  --zensafari-open-time: 0.42s;
+  --zensafari-open-ease: linear(
+    0.0000 0%, 0.0149 2%, 0.0542 4%, 0.1110 6%, 0.1795 8%, 0.2549 10%,
+    0.3334 12%, 0.4120 14%, 0.4884 16%, 0.5611 18%, 0.6288 20%,
+    0.6908 22%, 0.7467 24%, 0.7965 26%, 0.8400 28%, 0.8777 30%,
+    0.9098 32%, 0.9367 34%, 0.9590 36%, 0.9771 38%, 0.9915 40%,
+    1.0027 42%, 1.0111 44%, 1.0172 46%, 1.0213 48%, 1.0239 50%,
+    1.0251 52%, 1.0254 54%, 1.0248 56%, 1.0237 58%, 1.0222 60%,
+    1.0204 62%, 1.0184 64%, 1.0164 66%, 1.0145 68%, 1.0125 70%,
+    1.0107 72%, 1.0090 74%, 1.0075 76%, 1.0061 78%, 1.0049 80%,
+    1.0038 82%, 1.0029 84%, 1.0021 86%, 1.0015 88%, 1.0009 90%,
+    1.0005 92%, 1.0001 94%, 0.9999 96%, 0.9997 98%, 1.0000 100%
+  );
+  --zensafari-close-time: 0.26s;
+  --zensafari-close-ease: cubic-bezier(0.45, 0, 0.7, 0.55);
+  --zen-hidden-toolbar-transition-duration: var(--zensafari-close-time) !important;
+
+  &[zen-compact-mode="true"] #navigator-toolbox:not([animate="true"]) {
+    transition:
+      translate var(--zensafari-close-time) var(--zensafari-close-ease),
+      visibility var(--zensafari-close-time) var(--zensafari-close-ease) !important;
+  }
+
+  &[zen-compact-mode="true"] #navigator-toolbox:not([animate="true"]):not(:is(
+      [zen-has-hover], [zen-user-show], [zen-has-empty-tab], [flash-popup],
+      [has-popup-menu], [movingtab], [zen-compact-mode-active]
+    )) #titlebar {
+    transition: visibility var(--zensafari-close-time) var(--zensafari-close-ease) !important;
+  }
+
+  &[zen-compact-mode="true"] #navigator-toolbox:is(
+      [zen-has-hover], [zen-user-show], [zen-has-empty-tab], [flash-popup],
+      [has-popup-menu], [movingtab], [zen-compact-mode-active]
+    ):not([animate="true"]),
+  &[zen-compact-mode="true"][zen-renaming-tab="true"] #navigator-toolbox:not([animate="true"]) {
+    transition: translate var(--zensafari-open-time) var(--zensafari-open-ease) !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[zen-compact-mode="true"] #navigator-toolbox:not([animate="true"]),
+    &[zen-compact-mode="true"] #navigator-toolbox:is(
+        [zen-has-hover], [zen-user-show], [zen-has-empty-tab], [flash-popup],
+        [has-popup-menu], [movingtab], [zen-compact-mode-active]
+      ):not([animate="true"]) {
+      transition: translate 0.12s ease-out, visibility 0.12s ease-out !important;
+    }
+  }
+}
