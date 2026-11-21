@@ -1,4 +1,4 @@
-// Zen Safari UI — privileged chrome script for browser.xhtml (v1.3.0)
+// Zen Safari UI — privileged chrome script for browser.xhtml (v1.3.1)
 // Variant B (Safari 26 52px/36px/28px + reload inside URL + centered URL):
 // - Restores native Zen content separation and optional macOS 26px window corner radius
 // - Symmetrically centers URL bar on wide/fullscreen windows when clearance allows
@@ -700,10 +700,70 @@ function boot() {
     }
   }
 
+  function syncUrlTextCentering() {
+    if (!urlbar) return;
+    const inputBox = urlbar.querySelector(".urlbar-input-box");
+    if (!inputBox) return;
+    const urlRect = urlbar.getBoundingClientRect();
+    const boxRect = inputBox.getBoundingClientRect();
+    if (urlRect.width < 120 || boxRect.width < 40) return;
+
+    const leftInset = Math.max(0, boxRect.left - urlRect.left);
+    const rightInset = Math.max(0, urlRect.right - boxRect.right);
+    const diff = rightInset - leftInset;
+    const maxPad = Math.max(0, boxRect.width - 140);
+
+    const padStart = diff > 0 ? Math.min(Math.round(diff * 10) / 10, maxPad) : 0;
+    const padEnd = diff < 0 ? Math.min(Math.round(-diff * 10) / 10, maxPad) : 0;
+
+    const nextStart = `${padStart}px`;
+    const nextEnd = `${padEnd}px`;
+    if (urlbar.style.getPropertyValue("--zs-url-pad-start") !== nextStart) {
+      urlbar.style.setProperty("--zs-url-pad-start", nextStart);
+    }
+    if (urlbar.style.getPropertyValue("--zs-url-pad-end") !== nextEnd) {
+      urlbar.style.setProperty("--zs-url-pad-end", nextEnd);
+    }
+  }
+
+  let urlPadRafId = 0;
+  function scheduleUrlTextCentering() {
+    if (urlPadRafId) return;
+    urlPadRafId = window.requestAnimationFrame(() => {
+      urlPadRafId = 0;
+      try {
+        syncUrlTextCentering();
+      } catch (e) {
+        console.warn(TAG, "syncUrlTextCentering failed:", e);
+      }
+    });
+  }
+
+  function syncSidebarEdge() {
+    const toolbox = document.getElementById("navigator-toolbox");
+    if (!toolbox) return;
+    const bg = document.getElementById("zen-toolbar-background");
+    let edge = 251;
+    if (bg && bg.offsetWidth > 100) {
+      // Compact sidebar floats by --zen-compact-float / 2 (7px) from left edge
+      const floatHalf = parseFloat(getComputedStyle(toolbox).getPropertyValue("--zen-compact-float")) / 2 || 7;
+      edge = Math.round(bg.offsetWidth + floatHalf);
+    } else if (toolbox.offsetWidth > 100) {
+      const leftOffset = parseFloat(getComputedStyle(toolbox).left) || 0;
+      edge = Math.round(toolbox.offsetWidth + Math.min(0, leftOffset));
+    }
+    const next = `${edge}px`;
+    if (root.style.getPropertyValue("--zs-sidebar-edge") !== next) {
+      root.style.setProperty("--zs-sidebar-edge", next);
+    }
+  }
+
   function syncNavbarMetrics() {
     const h = Math.round(navBar.getBoundingClientRect().height || 52);
     if (h > 20) root.style.setProperty("--safari-navbar-h", `${h}px`);
+    syncSidebarEdge();
     syncUrlbarCentering();
+    syncUrlTextCentering();
   }
 
   try {
@@ -712,7 +772,26 @@ function boot() {
     if (typeof ResizeObserver !== "undefined") {
       const ro = new ResizeObserver(syncNavbarMetrics);
       ro.observe(navBar);
+      if (urlbar) ro.observe(urlbar);
+      const toolbox = document.getElementById("navigator-toolbox");
+      if (toolbox) ro.observe(toolbox);
+      const toolbarBg = document.getElementById("zen-toolbar-background");
+      if (toolbarBg) ro.observe(toolbarBg);
+      const pageActions = document.getElementById("page-action-buttons");
+      if (pageActions) ro.observe(pageActions);
       cleanups.push(() => ro.disconnect());
+    }
+
+    const urlInputBoxContainer = urlbar?.querySelector(".urlbar-input-container");
+    if (urlInputBoxContainer) {
+      const urlContentMo = new MutationObserver(() => scheduleUrlTextCentering());
+      urlContentMo.observe(urlInputBoxContainer, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ["hidden", "collapsed", "open", "pageproxystate"],
+      });
+      cleanups.push(() => urlContentMo.disconnect());
     }
 
     if (navBarTarget) {
@@ -836,6 +915,7 @@ function boot() {
     () => {
       clearTimeout(bmCloseTimer);
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (urlPadRafId) window.cancelAnimationFrame(urlPadRafId);
       for (const fn of cleanups) {
         try {
           fn();
@@ -846,7 +926,7 @@ function boot() {
   );
 
   scheduleRender();
-  console.log(TAG, "v1.3.0 mounted successfully");
+  console.log(TAG, "v1.3.1 mounted successfully");
 }
 
 function waitForReady() {

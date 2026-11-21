@@ -1,4 +1,4 @@
-/* Zen Safari UI — Local Sine Mod (v1.3.0)
+/* Zen Safari UI — Local Sine Mod (v1.3.1)
  * Variant B (Safari 26 Tahoe 1:1 proportions + Reload inside URL):
  * - Row 1 = 52px, Pills & URL bar = 36px, Traffic lights at (20px, 19px)
  * - Colored macOS traffic lights when active; seamless pill surfaces when inactive
@@ -82,7 +82,7 @@
 /* ==========================================================================
    1. Colored macOS Traffic Lights — Native Safari 26 (20px, 19px) Insets
    ========================================================================== */
-:root:not([zensafari-no-traffic-lights="true"]) {
+:root:not([zensafari-no-traffic-lights="true"]):not([inFullscreen]):not([inDOMFullscreen="true"]) {
   & .titlebar-buttonbox-container {
     opacity: 1 !important;
     visibility: visible !important;
@@ -142,7 +142,7 @@
   }
 
   /* True symmetric window-centered URL bar on wide/fullscreen windows (no transform so breakout remains intact) */
-  &[safari-urlbar-centered="true"]:not([customizing]):not([zen-single-toolbar="true"]) {
+  &[safari-urlbar-centered="true"]:not([customizing]):not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]) {
     & #nav-bar-customization-target > toolbarspring {
       display: none !important;
     }
@@ -345,7 +345,14 @@
     align-items: center !important;
   }
 
-  /* Center URL text when unfocused */
+  /* Center URL text relative to the entire #urlbar capsule when unfocused */
+  & #urlbar:not([focused]):not([breakout-extend]):not([open]) .urlbar-input-box {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+    padding-inline-start: var(--zs-url-pad-start, 0px) !important;
+    padding-inline-end: var(--zs-url-pad-end, 0px) !important;
+  }
+
   & #urlbar:not([focused]):not([breakout-extend]):not([open]) #urlbar-input {
     text-align: center !important;
   }
@@ -513,18 +520,44 @@
 /* ==========================================================================
    3. Full-Width Horizontal Group Tabs (28px Tabs in 36px Row, Hidden <= 1 Tab)
    ========================================================================== */
+:root[inDOMFullscreen="true"] #zen-appcontent-navbar-wrapper,
+:root[inDOMFullscreen="true"] #zen-appcontent-navbar-wrapper #urlbar {
+  display: none !important;
+  visibility: collapse !important;
+}
+
 :root:not([zensafari-no-group-tabs="true"]) {
-  & #zen-appcontent-navbar-wrapper,
-  & #zen-appcontent-navbar-container {
+  &:not([inDOMFullscreen="true"]) #zen-appcontent-navbar-container {
+    height: auto !important;
+    min-height: var(--zs-row1-h) !important;
+    overflow: visible !important;
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  &:not([inDOMFullscreen="true"]):not([zen-compact-mode="true"]) #zen-appcontent-navbar-wrapper {
     height: auto !important;
     min-height: var(--zs-row1-h) !important;
     overflow: visible !important;
     position: relative !important;
   }
 
-  & #zen-appcontent-navbar-container {
-    display: flex !important;
-    flex-direction: column !important;
+  @media not -moz-pref("zen.view.compact.hide-toolbar") {
+    &:not([inDOMFullscreen="true"])[zen-compact-mode="true"] #zen-appcontent-navbar-wrapper {
+      height: auto !important;
+      min-height: var(--zs-row1-h) !important;
+      overflow: visible !important;
+      position: relative !important;
+    }
+  }
+
+  @media -moz-pref("zen.view.compact.hide-toolbar") {
+    &:not([inDOMFullscreen="true"])[zen-compact-mode="true"] #zen-appcontent-navbar-wrapper:is([zen-has-hover], [has-popup-menu], [zen-compact-mode-active]) {
+      height: auto !important;
+      min-height: var(--zs-row1-h) !important;
+      overflow: visible !important;
+    }
   }
 
   & #safari-group-tabs {
@@ -846,11 +879,11 @@
     }
 
     & #safari-group-tabs {
-      padding-inline-start: 248px !important;
+      padding-inline-start: calc(var(--zs-sidebar-edge, 251px) + 12px) !important;
     }
 
     & #PersonalToolbar:not([collapsed]):not([customizing]) {
-      left: 248px !important;
+      left: calc(var(--zs-sidebar-edge, 251px) + 12px) !important;
     }
   }
 
