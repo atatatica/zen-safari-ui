@@ -1,4 +1,4 @@
-/* Zen Safari UI — Local Sine Mod (v1.3.2)
+/* Zen Safari UI — Local Sine Mod (v1.3.3)
  * Variant B (Safari 26 Tahoe 1:1 proportions + Reload inside URL):
  * - Row 1 = 52px, Pills & URL bar = 36px, Traffic lights at (20px, 19px)
  * - Colored macOS traffic lights when active; seamless pill surfaces when inactive
@@ -66,6 +66,11 @@
 
 /* Liquid Glass search field */
 #urlbar:not([breakout-extend]) > .urlbar-background {
+  box-sizing: border-box !important;
+  inset: 0 !important;
+  margin: 0 !important;
+  height: var(--zs-pill-h) !important;
+  corner-shape: round !important;
   border-radius: 9999px !important;
   background: linear-gradient(
     to bottom,
@@ -437,18 +442,20 @@
       light-dark(rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.09)),
       light-dark(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.14))
     ) !important;
-    border: 1px solid light-dark(rgba(17, 24, 39, 0.34), rgba(255, 255, 255, 0.45)) !important;
+    border: 1px solid light-dark(rgba(17, 24, 39, 0.36), rgba(255, 255, 255, 0.42)) !important;
     outline: none !important;
     box-shadow:
-      0 0 0 2.5px light-dark(rgba(17, 24, 39, 0.08), rgba(255, 255, 255, 0.12)),
-      inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.18)),
+      0 0 12px light-dark(rgba(17, 24, 39, 0.08), rgba(255, 255, 255, 0.08)),
+      inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.16)),
       0 6px 18px rgba(0, 0, 0, 0.24) !important;
   }
 
-  /* Separate Liquid Glass suggestions popover 6px below the 36px pill */
+  /* Separate Liquid Glass suggestions popover 6px below the 36px pill (Variant A mockup parity) */
   & #urlbar[breakout-extend][open]:not([zen-floating-urlbar="true"]) > .urlbarView {
+    box-sizing: border-box !important;
     margin-top: 6px !important;
     margin-inline: 0 !important;
+    padding: 6px !important;
     width: 100% !important;
     corner-shape: round !important;
     border-radius: 18px !important;
@@ -459,8 +466,36 @@
     overflow: clip !important;
   }
 
-  & #urlbar[breakout-extend][open]:not([zen-floating-urlbar="true"]) > .urlbarView .urlbarView-body-outer {
-    border-top: none !important;
+  & #urlbar[breakout-extend][open]:not([zen-floating-urlbar="true"]) > .urlbarView :is(.urlbarView-body-outer, .urlbarView-body-inner) {
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  & #urlbar[breakout-extend][open]:not([zen-floating-urlbar="true"]) > .urlbarView :is(#urlbar-results, .urlbarView-results) {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+  }
+
+  & #urlbar[breakout-extend][open]:not([zen-floating-urlbar="true"]) > .urlbarView .urlbarView-row {
+    --urlbarview-row-min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    corner-shape: round !important;
+    overflow: hidden !important;
+  }
+
+  & #urlbar[breakout-extend][open]:not([zen-floating-urlbar="true"]) > .urlbarView .urlbarView-row-inner {
+    border-radius: 10px !important;
+    corner-shape: round !important;
+    padding: 7px 10px !important;
+    min-height: 36px !important;
+    align-items: center !important;
   }
 
   & #urlbar[breakout-extend][open]:not([zen-floating-urlbar="true"]) > .urlbarView:not(:has(.urlbarView-row)) {
