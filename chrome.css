@@ -1,4 +1,4 @@
-/* Zen Safari UI — Local Sine Mod (v1.3.1)
+/* Zen Safari UI — Local Sine Mod (v1.3.2)
  * Variant B (Safari 26 Tahoe 1:1 proportions + Reload inside URL):
  * - Row 1 = 52px, Pills & URL bar = 36px, Traffic lights at (20px, 19px)
  * - Colored macOS traffic lights when active; seamless pill surfaces when inactive
@@ -77,6 +77,32 @@
     inset 0 -4px 8px light-dark(transparent, rgba(255, 255, 255, 0.04)),
     inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.12)),
     0 2px 8px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.22)) !important;
+}
+
+/* True circular Safari pill corners (override Zen's global superellipse(1.3) squircle flattening) */
+:root:not([zensafari-no-pills="true"]) :is(
+  #zen-toggle-compact-mode,
+  #safari-space-pill,
+  #back-button,
+  #forward-button,
+  #back-button > .toolbarbutton-icon,
+  #forward-button > .toolbarbutton-icon,
+  #urlbar,
+  #urlbar > .urlbar-background,
+  #urlbar > .urlbarView,
+  #safari-url-reload-btn,
+  #safari-new-tab-btn,
+  #unified-extensions-button,
+  #PanelUI-menu-button,
+  .unified-extensions-item-action-button,
+  .safari-htab,
+  .safari-htab-close,
+  .safari-htab-audio,
+  #PersonalToolbar,
+  #personal-bookmarks toolbarbutton.bookmark-item,
+  #safari-sb-pin
+) {
+  corner-shape: round !important;
 }
 
 /* ==========================================================================
@@ -343,6 +369,102 @@
     height: var(--zs-pill-h) !important;
     padding-inline: 10px 4px !important;
     align-items: center !important;
+  }
+
+  /* Variant A: keep URL bar locked at 36px pill in edit mode with neutral focus ring */
+  & #nav-bar:has(#urlbar[breakout-extend]:not([zen-floating-urlbar="true"])),
+  & #urlbar-container:has(#urlbar[breakout-extend]:not([zen-floating-urlbar="true"])) {
+    z-index: 60 !important;
+  }
+
+  & #urlbar[breakout-extend]:not([zen-floating-urlbar="true"]) {
+    --urlbar-container-height: var(--zs-pill-h) !important;
+    --urlbar-height: var(--zs-pill-h) !important;
+    --urlbar-min-height: var(--zs-pill-h) !important;
+    --urlbar-margin-inline: 0px !important;
+    --urlbar-margin-block-start-open: 0px !important;
+    --urlbar-container-padding: 0px !important;
+    --urlbar-background-overhang-open: 0px !important;
+    height: auto !important;
+    min-height: var(--zs-pill-h) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    z-index: 60 !important;
+  }
+
+  /* Non-top-layer breakout stays inside #urlbar-container */
+  & #urlbar[breakout-extend]:not([popover-open]):not(:popover-open):not([zen-floating-urlbar="true"]) {
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+  }
+
+  /* Top-layer popover pins to #urlbar-container's exact viewport slot */
+  & #urlbar:is([popover-open], :popover-open):not([zen-floating-urlbar="true"]) {
+    inset-inline-end: auto !important;
+    inset-block-end: auto !important;
+    left: var(--zs-urlbar-pop-left) !important;
+    top: var(--zs-urlbar-pop-top, calc((var(--zs-row1-h) - var(--zs-pill-h)) / 2)) !important;
+    width: var(--zs-urlbar-pop-w, var(--zs-urlbar-w, 560px)) !important;
+    max-width: var(--zs-urlbar-pop-w, var(--zs-urlbar-w, 560px)) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  & #urlbar:is([breakout-extend], [popover-open], :popover-open):not([zen-floating-urlbar="true"]) > .urlbar-input-container {
+    height: var(--zs-pill-h) !important;
+    min-height: var(--zs-pill-h) !important;
+    max-height: var(--zs-pill-h) !important;
+    padding-inline: 10px 6px !important;
+    border: none !important;
+    outline: none !important;
+    align-items: center !important;
+  }
+
+  & #urlbar[breakout-extend]:not([zen-floating-urlbar="true"]) > .urlbar-background,
+  & #urlbar[focused]:not([breakout-extend]):not([zen-floating-urlbar="true"]) > .urlbar-background {
+    box-sizing: border-box !important;
+    inset: 0 0 auto 0 !important;
+    height: var(--zs-pill-h) !important;
+    margin: 0 !important;
+    corner-shape: round !important;
+    border-radius: 9999px !important;
+    background: linear-gradient(
+      to bottom,
+      light-dark(rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.09)),
+      light-dark(rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.14))
+    ) !important;
+    border: 1px solid light-dark(rgba(17, 24, 39, 0.34), rgba(255, 255, 255, 0.45)) !important;
+    outline: none !important;
+    box-shadow:
+      0 0 0 2.5px light-dark(rgba(17, 24, 39, 0.08), rgba(255, 255, 255, 0.12)),
+      inset 0 1px 0 light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.18)),
+      0 6px 18px rgba(0, 0, 0, 0.24) !important;
+  }
+
+  /* Separate Liquid Glass suggestions popover 6px below the 36px pill */
+  & #urlbar[breakout-extend][open]:not([zen-floating-urlbar="true"]) > .urlbarView {
+    margin-top: 6px !important;
+    margin-inline: 0 !important;
+    width: 100% !important;
+    corner-shape: round !important;
+    border-radius: 18px !important;
+    background: light-dark(rgba(250, 251, 253, 0.94), rgba(24, 26, 33, 0.92)) !important;
+    backdrop-filter: blur(28px) saturate(160%) !important;
+    border: 1px solid light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.16)) !important;
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.36) !important;
+    overflow: clip !important;
+  }
+
+  & #urlbar[breakout-extend][open]:not([zen-floating-urlbar="true"]) > .urlbarView .urlbarView-body-outer {
+    border-top: none !important;
+  }
+
+  & #urlbar[breakout-extend][open]:not([zen-floating-urlbar="true"]) > .urlbarView:not(:has(.urlbarView-row)) {
+    display: none !important;
   }
 
   /* Center URL text relative to the entire #urlbar capsule when unfocused */

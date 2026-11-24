@@ -1,4 +1,4 @@
-// Zen Safari UI — privileged chrome script for browser.xhtml (v1.3.1)
+// Zen Safari UI — privileged chrome script for browser.xhtml (v1.3.2)
 // Variant B (Safari 26 52px/36px/28px + reload inside URL + centered URL):
 // - Restores native Zen content separation and optional macOS 26px window corner radius
 // - Symmetrically centers URL bar on wide/fullscreen windows when clearance allows
@@ -758,11 +758,21 @@ function boot() {
     }
   }
 
+  function syncUrlbarPopoverSlot() {
+    if (!urlbarContainer) return;
+    const r = urlbarContainer.getBoundingClientRect();
+    if (r.width < 120) return;
+    root.style.setProperty("--zs-urlbar-pop-left", `${Math.round(r.left * 10) / 10}px`);
+    root.style.setProperty("--zs-urlbar-pop-top", `${Math.round(r.top * 10) / 10}px`);
+    root.style.setProperty("--zs-urlbar-pop-w", `${Math.round(r.width * 10) / 10}px`);
+  }
+
   function syncNavbarMetrics() {
     const h = Math.round(navBar.getBoundingClientRect().height || 52);
     if (h > 20) root.style.setProperty("--safari-navbar-h", `${h}px`);
     syncSidebarEdge();
     syncUrlbarCentering();
+    syncUrlbarPopoverSlot();
     syncUrlTextCentering();
   }
 
@@ -851,8 +861,11 @@ function boot() {
     }
 
     if (urlbar) {
-      const urlMo = new MutationObserver(() => applyBookmarksOpenState());
-      urlMo.observe(urlbar, { attributes: true, attributeFilter: ["open", "breakout-extend"] });
+      const urlMo = new MutationObserver(() => {
+        applyBookmarksOpenState();
+        syncUrlbarPopoverSlot();
+      });
+      urlMo.observe(urlbar, { attributes: true, attributeFilter: ["open", "breakout-extend", "popover-open", "focused"] });
       cleanups.push(() => urlMo.disconnect());
     }
   } catch (e) {
@@ -926,7 +939,7 @@ function boot() {
   );
 
   scheduleRender();
-  console.log(TAG, "v1.3.1 mounted successfully");
+  console.log(TAG, "v1.3.2 mounted successfully");
 }
 
 function waitForReady() {
