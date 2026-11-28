@@ -1,4 +1,4 @@
-/* Zen Safari UI — Local Sine Mod (v1.3.5)
+/* Zen Safari UI — Local Sine Mod (v1.3.6)
  * Variant B (Safari 26 Tahoe 1:1 proportions + Reload inside URL):
  * - Row 1 = 52px, Pills & URL bar = 36px, Traffic lights at (20px, 19px)
  * - Colored macOS traffic lights when active; seamless pill surfaces when inactive
@@ -482,6 +482,8 @@
 
   & #urlbar[breakout-extend][open]:not([zen-floating-urlbar="true"]) > .urlbarView :is(#urlbar-results, .urlbarView-results) {
     width: 100% !important;
+    border: none !important;
+    border-top: none !important;
     margin: 0 !important;
     padding: 0 !important;
     display: flex !important;
@@ -1024,23 +1026,7 @@
     }
 
     & #safari-sb-pin {
-      appearance: none !important;
-      width: 30px !important;
-      height: 30px !important;
-      border-radius: 9999px !important;
-      border: 1px solid var(--zs-pill-border) !important;
-      background: var(--zs-pill-bg) !important;
-      color: inherit !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      padding: 0 !important;
-      cursor: pointer !important;
-      transition: background-color 0.14s ease !important;
-
-      &:hover {
-        background: var(--zs-pill-hover) !important;
-      }
+      display: none !important;
     }
   }
 

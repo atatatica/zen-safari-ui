@@ -1,4 +1,4 @@
-// Zen Safari UI — privileged chrome script for browser.xhtml (v1.3.5)
+// Zen Safari UI — privileged chrome script for browser.xhtml (v1.3.6)
 // Variant B (Safari 26 52px/36px/28px + reload inside URL + centered URL):
 // - Restores native Zen content separation and optional macOS 26px window corner radius
 // - Symmetrically centers URL bar on wide/fullscreen windows when clearance allows
@@ -947,7 +947,7 @@ function boot() {
   );
 
   scheduleRender();
-  console.log(TAG, "v1.3.5 mounted successfully");
+  console.log(TAG, "v1.3.6 mounted successfully");
 }
 
 function waitForReady() {
