@@ -1,4 +1,4 @@
-/* Zen Safari UI — Local Sine Mod (v1.3.3)
+/* Zen Safari UI — Local Sine Mod (v1.3.4)
  * Variant B (Safari 26 Tahoe 1:1 proportions + Reload inside URL):
  * - Row 1 = 52px, Pills & URL bar = 36px, Traffic lights at (20px, 19px)
  * - Colored macOS traffic lights when active; seamless pill surfaces when inactive
@@ -141,10 +141,11 @@
     position: relative !important;
     min-height: var(--zs-row1-h) !important;
     height: var(--zs-row1-h) !important;
-    padding: 8px 12px !important;
+    margin-inline: 0 !important;
+    padding: 8px 8px !important;
     display: flex !important;
     align-items: center !important;
-    gap: 8px !important;
+    gap: 0 !important;
     box-sizing: border-box !important;
   }
 
@@ -159,8 +160,15 @@
     border: none !important;
   }
 
+  & #nav-bar #zen-sidebar-top-buttons {
+    margin: 0 8px 0 0 !important;
+  }
+
   & #nav-bar #zen-sidebar-top-buttons-separator,
-  & #nav-bar > .titlebar-spacer[type="pre-tabs"] {
+  & #nav-bar > .titlebar-spacer[type="pre-tabs"],
+  & #nav-bar > .titlebar-spacer[type="post-tabs"],
+  & #nav-bar > toolbartabstop,
+  & #nav-bar > #taskbar-tabs-favicon {
     display: none !important;
   }
 
@@ -241,7 +249,7 @@
     min-height: var(--zs-pill-h) !important;
     max-height: var(--zs-pill-h) !important;
     padding: 0 13px 0 11px !important;
-    margin: 0 !important;
+    margin: 0 8px 0 0 !important;
     box-sizing: border-box !important;
     align-self: center !important;
     border-radius: 9999px !important;
@@ -589,14 +597,27 @@
     margin-inline-end: -8px !important;
   }
 
-  & #nav-bar #unified-extensions-button,
-  & #nav-bar-customization-target > toolbaritem:has(> .unified-extensions-item-action-button) {
+  & #nav-bar #unified-extensions-button:not(:last-child),
+  & #nav-bar-customization-target > toolbaritem:has(> .unified-extensions-item-action-button):not(:last-child) {
     margin: 0 -8px 0 0 !important;
     padding: 0 !important;
   }
 
+  & #nav-bar #unified-extensions-button:last-child,
+  & #nav-bar-customization-target > toolbaritem:has(> .unified-extensions-item-action-button):last-child {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  & #nav-bar #nav-bar-overflow-button[disabled="true"],
+  & #nav-bar #nav-bar-overflow-button[hidden="true"] {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
   & #nav-bar #PanelUI-button {
-    margin-inline-start: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   & #nav-bar #PanelUI-menu-button {
@@ -723,7 +744,7 @@
     display: flex !important;
     align-items: center !important;
     gap: 6px !important;
-    padding: 0 12px 7px 12px !important;
+    padding: 2px 8px 6px 8px !important;
     box-sizing: border-box !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
@@ -746,6 +767,7 @@
     min-width: 78px !important;
     max-width: none !important;
     height: var(--zs-tab-h) !important;
+    box-sizing: border-box !important;
     padding: 0 26px !important;
     border-radius: 9999px !important;
     border: 1px solid light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08)) !important;
@@ -876,8 +898,8 @@
   & #PersonalToolbar:not([collapsed]):not([customizing]) {
     position: absolute !important;
     top: var(--safari-navbar-h, 52px) !important;
-    left: 12px !important;
-    right: 12px !important;
+    left: 8px !important;
+    right: 8px !important;
     width: auto !important;
     min-height: 34px !important;
     height: 34px !important;
@@ -1036,11 +1058,11 @@
     }
 
     & #safari-group-tabs {
-      padding-inline-start: calc(var(--zs-sidebar-edge, 251px) + 12px) !important;
+      padding-inline-start: calc(var(--zs-sidebar-edge, 251px) + 8px) !important;
     }
 
     & #PersonalToolbar:not([collapsed]):not([customizing]) {
-      left: calc(var(--zs-sidebar-edge, 251px) + 12px) !important;
+      left: calc(var(--zs-sidebar-edge, 251px) + 8px) !important;
     }
   }
 
