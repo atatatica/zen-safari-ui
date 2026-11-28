@@ -1,4 +1,4 @@
-// Zen Safari UI — privileged chrome script for browser.xhtml (v1.3.4)
+// Zen Safari UI — privileged chrome script for browser.xhtml (v1.3.5)
 // Variant B (Safari 26 52px/36px/28px + reload inside URL + centered URL):
 // - Restores native Zen content separation and optional macOS 26px window corner radius
 // - Symmetrically centers URL bar on wide/fullscreen windows when clearance allows
@@ -743,10 +743,10 @@ function boot() {
     const toolbox = document.getElementById("navigator-toolbox");
     if (!toolbox) return;
     const bg = document.getElementById("zen-toolbar-background");
-    let edge = 251;
+    let edge = 252;
     if (bg && bg.offsetWidth > 100) {
-      // Compact sidebar floats by --zen-compact-float / 2 (7px) from left edge
-      const floatHalf = parseFloat(getComputedStyle(toolbox).getPropertyValue("--zen-compact-float")) / 2 || 7;
+      // Compact sidebar floats by --zen-compact-float / 2 (8px) from left edge
+      const floatHalf = parseFloat(getComputedStyle(toolbox).getPropertyValue("--zen-compact-float")) / 2 || 8;
       edge = Math.round(bg.offsetWidth + floatHalf);
     } else if (toolbox.offsetWidth > 100) {
       const leftOffset = parseFloat(getComputedStyle(toolbox).left) || 0;
@@ -755,6 +755,14 @@ function boot() {
     const next = `${edge}px`;
     if (root.style.getPropertyValue("--zs-sidebar-edge") !== next) {
       root.style.setProperty("--zs-sidebar-edge", next);
+    }
+    if (navBarTarget) {
+      const targetLeft = navBarTarget.getBoundingClientRect().left;
+      const navPad = Math.max(0, Math.round((edge + 8 - targetLeft) * 10) / 10);
+      const nextPad = `${navPad}px`;
+      if (root.style.getPropertyValue("--zs-nav-sidebar-pad") !== nextPad) {
+        root.style.setProperty("--zs-nav-sidebar-pad", nextPad);
+      }
     }
   }
 
@@ -939,7 +947,7 @@ function boot() {
   );
 
   scheduleRender();
-  console.log(TAG, "v1.3.4 mounted successfully");
+  console.log(TAG, "v1.3.5 mounted successfully");
 }
 
 function waitForReady() {

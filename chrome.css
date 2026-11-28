@@ -1,4 +1,4 @@
-/* Zen Safari UI — Local Sine Mod (v1.3.4)
+/* Zen Safari UI — Local Sine Mod (v1.3.5)
  * Variant B (Safari 26 Tahoe 1:1 proportions + Reload inside URL):
  * - Row 1 = 52px, Pills & URL bar = 36px, Traffic lights at (20px, 19px)
  * - Colored macOS traffic lights when active; seamless pill surfaces when inactive
@@ -26,7 +26,7 @@
 }
 
 :root #navigator-toolbox {
-  --zen-compact-float: 14px !important;
+  --zen-compact-float: 16px !important;
 }
 
 :root[safari-window-radius] #zen-toolbar-background {
@@ -128,7 +128,7 @@
   & .titlebar-buttonbox-container > .titlebar-buttonbox {
     opacity: 1 !important;
     visibility: visible !important;
-    margin-inline: 3px 0 !important;
+    margin-inline: 9px 0 !important;
     padding: 0 !important;
   }
 }
@@ -995,7 +995,7 @@
     }
 
     & #navigator-toolbox:not([animate="true"]) #titlebar {
-      padding: 2px 8px 8px 8px !important;
+      padding: 0 8px 8px 8px !important;
     }
 
     & #navigator-toolbox:not([animate="true"]) #titlebar:not(:has(#safari-sidebar-header)) {
@@ -1010,15 +1010,15 @@
       overflow: hidden !important;
     }
 
-    /* Reserve clean 44px top clearance matching Safari's (20, 19) traffic lights */
+    /* Align 30x30 sidebar pin center (y=26px) cleanly with native traffic lights */
     & #safari-sidebar-header {
       display: flex !important;
       align-items: center !important;
       justify-content: flex-end !important;
-      height: 44px !important;
-      min-height: 44px !important;
-      padding: 6px 6px 6px 80px !important;
-      margin-bottom: 2px !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      padding: 0 2px 0 80px !important;
+      margin-bottom: 4px !important;
       flex-shrink: 0 !important;
       box-sizing: border-box !important;
     }
@@ -1054,7 +1054,7 @@
     }
 
     & #nav-bar-customization-target {
-      padding-inline-start: 4px !important;
+      padding-inline-start: var(--zs-nav-sidebar-pad, 12px) !important;
     }
 
     & #safari-group-tabs {
