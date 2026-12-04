@@ -1,4 +1,4 @@
-// Zen Safari UI — privileged chrome script for browser.xhtml (v1.3.6)
+// Zen Safari UI — privileged chrome script for browser.xhtml (v1.3.7)
 // Variant B (Safari 26 52px/36px/28px + reload inside URL + centered URL):
 // - Restores native Zen content separation and optional macOS 26px window corner radius
 // - Symmetrically centers URL bar on wide/fullscreen windows when clearance allows
@@ -364,6 +364,50 @@ function boot() {
     console.error(TAG, "url reload button mount failed:", e);
   }
 
+  // 3b. Suppress compact sidebar flash on horizontal tab bar actions
+  let groupTabsBar = document.getElementById("safari-group-tabs");
+  let suppressSidebarFlashUntil = 0;
+
+  function suppressSidebarFlash(ms = 500) {
+    suppressSidebarFlashUntil = Math.max(suppressSidebarFlashUntil, Date.now() + ms);
+  }
+
+  function shouldSuppressSidebarFlash() {
+    if (Date.now() < suppressSidebarFlashUntil) {
+      return true;
+    }
+    const bar = groupTabsBar || document.getElementById("safari-group-tabs");
+    const selectedTab = window.gBrowser?.selectedTab;
+    return (
+      !root.hasAttribute("zensafari-no-group-tabs") &&
+      Boolean(bar) &&
+      !bar.hasAttribute("data-empty") &&
+      !selectedTab?.hasAttribute("zen-essential") &&
+      !selectedTab?.hasAttribute("zen-empty-tab")
+    );
+  }
+
+  try {
+    const cm = window.gZenCompactModeManager;
+    if (cm && typeof cm.flashSidebarIfNecessary === "function") {
+      const origFlashSidebarIfNecessary = cm.flashSidebarIfNecessary.bind(cm);
+      const wrappedFlashSidebarIfNecessary = function (aInstant = false) {
+        if (!aInstant && shouldSuppressSidebarFlash()) {
+          return;
+        }
+        return origFlashSidebarIfNecessary(aInstant);
+      };
+      cm.flashSidebarIfNecessary = wrappedFlashSidebarIfNecessary;
+      cleanups.push(() => {
+        if (cm.flashSidebarIfNecessary === wrappedFlashSidebarIfNecessary) {
+          cm.flashSidebarIfNecessary = origFlashSidebarIfNecessary;
+        }
+      });
+    }
+  } catch (e) {
+    console.warn(TAG, "compact flash guard failed:", e);
+  }
+
   // 4. Inject Top-Right "+" New Tab Pill using .before()
   try {
     let topNewTabBtn = document.getElementById("safari-new-tab-btn");
@@ -385,6 +429,7 @@ function boot() {
       topNewTabBtn.addEventListener("click", (e) => {
         if (e.button !== 0) return;
         e.stopPropagation();
+        suppressSidebarFlash();
         if (window.BrowserCommands?.openTab) {
           window.BrowserCommands.openTab();
         } else {
@@ -406,7 +451,6 @@ function boot() {
   }
 
   // 5. Inject Full-Width Horizontal Group Tabs Row (#safari-group-tabs)
-  let groupTabsBar = document.getElementById("safari-group-tabs");
   try {
     if (!groupTabsBar) {
       groupTabsBar = document.createElement("div");
@@ -545,6 +589,7 @@ function boot() {
       closeBtn.appendChild(closeSvg);
       closeBtn.addEventListener("click", (e) => {
         e.stopPropagation();
+        suppressSidebarFlash();
         window.gBrowser.removeTab?.(tab, { animate: true });
       });
       actions.appendChild(closeBtn);
@@ -553,12 +598,14 @@ function boot() {
 
       pill.addEventListener("click", () => {
         if (window.gBrowser.selectedTab !== tab) {
+          suppressSidebarFlash();
           window.gBrowser.selectedTab = tab;
         }
       });
       pill.addEventListener("auxclick", (e) => {
         if (e.button === 1) {
           e.preventDefault();
+          suppressSidebarFlash();
           window.gBrowser.removeTab?.(tab, { animate: true });
         }
       });
@@ -947,7 +994,7 @@ function boot() {
   );
 
   scheduleRender();
-  console.log(TAG, "v1.3.6 mounted successfully");
+  console.log(TAG, "v1.3.7 mounted successfully");
 }
 
 function waitForReady() {
