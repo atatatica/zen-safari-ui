@@ -1,4 +1,4 @@
-/* Zen Safari UI — Local Sine Mod (v1.3.7)
+/* Zen Safari UI — Local Sine Mod (v1.3.8)
  * Variant B (Safari 26 Tahoe 1:1 proportions + Reload inside URL):
  * - Row 1 = 52px, Pills & URL bar = 36px, Traffic lights at (20px, 19px)
  * - Colored macOS traffic lights when active; seamless pill surfaces when inactive
@@ -94,7 +94,6 @@
   #forward-button > .toolbarbutton-icon,
   #urlbar,
   #urlbar > .urlbar-background,
-  #urlbar > .urlbarView,
   #safari-url-reload-btn,
   #safari-new-tab-btn,
   #unified-extensions-button,
@@ -103,7 +102,6 @@
   .safari-htab,
   .safari-htab-close,
   .safari-htab-audio,
-  #PersonalToolbar,
   #personal-bookmarks toolbarbutton.bookmark-item,
   #safari-sb-pin
 ) {
@@ -465,8 +463,8 @@
     margin-inline: 0 !important;
     padding: 6px !important;
     width: 100% !important;
-    corner-shape: round !important;
-    border-radius: 18px !important;
+    corner-shape: superellipse(1.744) !important;
+    border-radius: calc(18px * 1.528665) !important;
     background: light-dark(rgba(250, 251, 253, 0.94), rgba(24, 26, 33, 0.92)) !important;
     backdrop-filter: blur(28px) saturate(160%) !important;
     border: 1px solid light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.16)) !important;
@@ -495,14 +493,14 @@
     --urlbarview-row-min-height: 36px !important;
     margin: 0 !important;
     padding: 0 !important;
-    border-radius: 10px !important;
-    corner-shape: round !important;
+    corner-shape: superellipse(1.744) !important;
+    border-radius: calc(11px * 1.528665) !important;
     overflow: hidden !important;
   }
 
   & #urlbar[breakout-extend][open]:not([zen-floating-urlbar="true"]) > .urlbarView .urlbarView-row-inner {
-    border-radius: 10px !important;
-    corner-shape: round !important;
+    corner-shape: superellipse(1.744) !important;
+    border-radius: calc(11px * 1.528665) !important;
     padding: 7px 10px !important;
     min-height: 36px !important;
     align-items: center !important;
@@ -910,7 +908,8 @@
     z-index: 45 !important;
     display: flex !important;
     align-items: center !important;
-    border-radius: 12px !important;
+    corner-shape: superellipse(1.744) !important;
+    border-radius: calc(11px * 1.528665) !important;
     background: light-dark(rgba(244, 245, 248, 0.96), rgba(24, 25, 31, 0.96)) !important;
     border: 1px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.14)) !important;
     backdrop-filter: blur(24px) saturate(150%) !important;

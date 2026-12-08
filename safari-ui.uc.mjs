@@ -1,4 +1,4 @@
-// Zen Safari UI — privileged chrome script for browser.xhtml (v1.3.7)
+// Zen Safari UI — privileged chrome script for browser.xhtml (v1.3.8)
 // Variant B (Safari 26 52px/36px/28px + reload inside URL + centered URL):
 // - Restores native Zen content separation and optional macOS 26px window corner radius
 // - Symmetrically centers URL bar on wide/fullscreen windows when clearance allows
@@ -513,6 +513,7 @@ function boot() {
       const muted = tab.hasAttribute("muted");
 
       const pill = document.createElement("div");
+      pill.tab = tab;
       pill.className = `safari-htab${isActive ? " is-active" : ""}`;
       if (isPending) pill.setAttribute("data-pending", "true");
       pill.title = tab.label || "";
@@ -607,6 +608,29 @@ function boot() {
           e.preventDefault();
           suppressSidebarFlash();
           window.gBrowser.removeTab?.(tab, { animate: true });
+        }
+      });
+      pill.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const tabContextMenu = document.getElementById("tabContextMenu");
+        if (!tabContextMenu) return;
+        if (tabContextMenu.state === "open" || tabContextMenu.state === "showing") {
+          tabContextMenu.hidePopup();
+        }
+        try {
+          if (e.target) e.target.tab = tab;
+          if (e.originalTarget && e.originalTarget !== e.target) {
+            e.originalTarget.tab = tab;
+          }
+          if (e.composedTarget && e.composedTarget !== e.target) {
+            e.composedTarget.tab = tab;
+          }
+        } catch {}
+        if (e.screenX || e.screenY) {
+          tabContextMenu.openPopupAtScreen(e.screenX, e.screenY, true, e);
+        } else {
+          tabContextMenu.openPopup(pill, "after_start", 0, 4, true, false, e);
         }
       });
 
@@ -994,7 +1018,7 @@ function boot() {
   );
 
   scheduleRender();
-  console.log(TAG, "v1.3.7 mounted successfully");
+  console.log(TAG, "v1.3.8 mounted successfully");
 }
 
 function waitForReady() {
