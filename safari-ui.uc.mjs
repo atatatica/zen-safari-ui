@@ -1,4 +1,4 @@
-// Zen Safari UI — privileged chrome script for browser.xhtml (v1.3.8)
+// Zen Safari UI — privileged chrome script for browser.xhtml (v1.3.9)
 // Variant B (Safari 26 52px/36px/28px + reload inside URL + centered URL):
 // - Restores native Zen content separation and optional macOS 26px window corner radius
 // - Symmetrically centers URL bar on wide/fullscreen windows when clearance allows
@@ -462,6 +462,37 @@ function boot() {
     console.error(TAG, "groupTabsBar mount failed:", e);
   }
 
+  let tabContextMenuReady = false;
+  let tabContextMenuReadyPromise = null;
+
+  function ensureTabContextMenuReady() {
+    const menu = document.getElementById("tabContextMenu");
+    if (!menu) return Promise.resolve();
+    try {
+      window.gBrowser?.translateTabContextMenu?.();
+    } catch (e) {
+      console.warn(TAG, "translateTabContextMenu failed:", e);
+    }
+    const hasLazy = Boolean(menu.querySelector("[data-lazy-l10n-id]"));
+    if (!tabContextMenuReadyPromise || hasLazy) {
+      tabContextMenuReadyPromise = Promise.resolve(
+        document.l10n?.translateFragment?.(menu)
+      )
+        .then(() => {
+          tabContextMenuReady = true;
+        })
+        .catch(() => {});
+    }
+    return tabContextMenuReadyPromise;
+  }
+
+  ensureTabContextMenuReady();
+  if (groupTabsBar) {
+    const onBarWarmup = () => ensureTabContextMenuReady();
+    groupTabsBar.addEventListener("mouseenter", onBarWarmup, { once: true });
+    cleanups.push(() => groupTabsBar.removeEventListener("mouseenter", onBarWarmup));
+  }
+
   function getGroupTabsList() {
     const gB = window.gBrowser;
     if (!gB) return [];
@@ -615,9 +646,8 @@ function boot() {
         e.stopPropagation();
         const tabContextMenu = document.getElementById("tabContextMenu");
         if (!tabContextMenu) return;
-        if (tabContextMenu.state === "open" || tabContextMenu.state === "showing") {
-          tabContextMenu.hidePopup();
-        }
+        const screenX = e.screenX;
+        const screenY = e.screenY;
         try {
           if (e.target) e.target.tab = tab;
           if (e.originalTarget && e.originalTarget !== e.target) {
@@ -627,10 +657,25 @@ function boot() {
             e.composedTarget.tab = tab;
           }
         } catch {}
-        if (e.screenX || e.screenY) {
-          tabContextMenu.openPopupAtScreen(e.screenX, e.screenY, true, e);
+        try {
+          window.gBrowser?.translateTabContextMenu?.();
+        } catch {}
+
+        const openMenu = () => {
+          if (tabContextMenu.state === "open" || tabContextMenu.state === "showing") {
+            tabContextMenu.hidePopup();
+          }
+          if (screenX || screenY) {
+            tabContextMenu.openPopupAtScreen(screenX, screenY, true, e);
+          } else {
+            tabContextMenu.openPopup(pill, "after_start", 0, 4, true, false, e);
+          }
+        };
+
+        if (tabContextMenuReady && !tabContextMenu.querySelector("[data-lazy-l10n-id]")) {
+          openMenu();
         } else {
-          tabContextMenu.openPopup(pill, "after_start", 0, 4, true, false, e);
+          ensureTabContextMenuReady().then(openMenu);
         }
       });
 
@@ -1018,7 +1063,7 @@ function boot() {
   );
 
   scheduleRender();
-  console.log(TAG, "v1.3.8 mounted successfully");
+  console.log(TAG, "v1.3.9 mounted successfully");
 }
 
 function waitForReady() {
